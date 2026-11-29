@@ -49,8 +49,8 @@
     s.layers.forEach((l, i) => { t -= l.H; if (i < s.layers.length - 1) { const pc = clipY(poly, t - 1e-6, t + 1e-6); if (pc.length) { const xs = pc.map((q) => q[0]); D.line([Math.min(...xs), t], [Math.max(...xs), t], { stroke: '#6b5b45', sw: 1, dash: '5 3' }); } } });
   }
   function infoBox(D, lines, right, colors) {
-    const w = Math.max(...lines.map((l) => l.length)) * 6.3 + 20, x = right ? D.W - w - 12 : 12;
-    D.el('rect', { x, y: 12, width: w, height: 14 + lines.length * 18, rx: 7, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9' });
+    const w = Math.max(...lines.map((l) => l.length)) * 6.3 + 42, x = right ? D.W - w - 12 : 12; // room for the minimize button
+    D.el('rect', { x, y: 12, width: w, height: 14 + lines.length * 18, rx: 7, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9', class: 'fbox' });
     lines.forEach((l, i) => D.text([x + 10, 30 + i * 18], l, { px: true, size: 12, color: (colors && colors[i]) || '#1d2733', weight: colors && colors[i] ? 700 : 600 }));
   }
   /** Pressure diagram along a vertical line x = x0 (values from pts {y, sh, u}); drawn toward +dir. */

@@ -140,7 +140,7 @@
         let vmax = 0;
         for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const x = cx - W + i * cell, y = cy - W + j * cell, v = vel({ x, y, z: z0 || 0, t }); if (isFinite(v[0]) && isFinite(v[1])) { const m = hyp(v[0], v[1]); if (m < 1e6) { pts.push([x, y, v[0], v[1], m]); vmax = Math.max(vmax, m); } } }
         if (!(vmax > 0)) return;
-        pts.forEach(([x, y, a, b, m]) => { if (m < 1e-9 * vmax) return; const L = 0.42 * cell * Math.min(1, Math.max(0.25, m / vmax)); sc.line([x, y], [x + (L * a) / m, y + (L * b) / m], { stroke: AIRD, sw: 1.1 }); const hx = x + (L * a) / m, hy = y + (L * b) / m, ang = Math.atan2(b, a); sc.line([hx, hy], [hx - 0.25 * L * Math.cos(ang - 0.45), hy - 0.25 * L * Math.sin(ang - 0.45)], { stroke: AIRD, sw: 1.1 }); });
+        pts.forEach(([x, y, a, b, m]) => { if (m < 1e-9 * vmax) return; const L = 0.42 * cell * Math.min(1, Math.max(0.25, m / vmax)); sc.arrow([x, y], [x + (L * a) / m, y + (L * b) / m], { color: AIRD, w: 1.1, head: 5, w3: 1.1, hs3: 5 }); });
       };
       const clip = (pts, x0, x1, y0, y1) => { const out = []; let cur = []; pts.forEach((q) => { if (q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1) cur.push(q); else { if (cur.length > 1) out.push(cur); cur = []; } }); if (cur.length > 1) out.push(cur); return out; };
       const frame = (x0, x1, y0, y1) => {
@@ -180,6 +180,8 @@
       if (g.kind === 'vortex') {
         const R = Math.max(g.rP, g.vt === 'comb' ? 2 * g.rc : 0) * 1.4;
         for (let i = 1; i <= 6; i++) sc.circle([0, 0], (R * i) / 6, { fill: 'none', stroke: AIRD, sw: 1.3 }, false);
+        // flow direction on each circular streamline (counter-clockwise when v_θ > 0)
+        for (let i = 2; i <= 6; i += 2) { const r = (R * i) / 6, sgn = g.vAt(r) >= 0 ? 1 : -1, d = 0.12 * r; sc.arrow([sgn * d, r], [-sgn * d, r], { color: AIRD, w: 1.3, head: 8, w3: 1.3, hs3: 8 }); }
         if (g.vt === 'comb') sc.circle([0, 0], g.rc, { fill: '#e8f1f8', stroke: PURP, sw: 2, dash: '5 3' }, false);
         sc.dot([g.rP, 0], RED, `r = ${f(g.rP)} ${u.L}`);
         // v_θ profile to the right

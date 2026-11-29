@@ -67,10 +67,13 @@
       svg.style.cursor = '';
       m.draw2D(svg, res, U, { showP: App.showP });
       if (!m.noDeclutter) UI.declutter(svg);
+      UI.floatBoxes(svg, m.id + '.' + (m.state && (m.state.sub || m.state.topic || m.state.mode) || ''));
     } else {
       svg.setAttribute('hidden', ''); cv.removeAttribute('hidden');
       $('resetIso').hidden = false;
       view3d.clear();
+      // liquid sloshes when the view is dragged, except where the "liquid" is a moving stream or jet
+      view3d.sloshOn = !['mj', 'mc', 'mn', 'mk', 'ms'].includes(m.id);
       if (res.ok) m.draw3D(view3d, res, U);
       view3d.render();
     }
@@ -130,6 +133,7 @@
     App.view = b.dataset.v;
     $('viewSeg').querySelectorAll('button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     renderDiagram();
+    if (App.view === '3d') view3d.shake(500, 0); // the liquid settles as the 3D view opens
   }));
   $('resetIso').addEventListener('click', () => view3d.reset());
   $('svg2d').addEventListener('click', (e) => {

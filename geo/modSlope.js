@@ -253,6 +253,18 @@
         V.line([[C.xc, C.yc, Lz * 0.9], [sl.xb, sl.yb, Lz * 0.9]], CEN, 1.2, [4, 3]);
         V.label([C.xc, C.yc, Lz * 0.9], `O, R = ${f(C.R)} ${U.len}`, CEN);
         V.label([sl.xb, sl.yb, Lz], `FS = ${f(g.FS, 4)}`, SL);
+        // slip circle on the front face, the phreatic line (as in the 2D section) and the slope height
+        const arc = []; for (let i = 0; i <= 40; i++) { const x = sl.xa + ((sl.xb - sl.xa) * i) / 40; arc.push([x, arcY(x), Lz + 1e-3 * H]); }
+        V.line(arc, SL, 2.2);
+        const ph = Physics.slopePhreatic(o);
+        if (ph) {
+          const pts = []; for (let i = 0; i <= 40; i++) { const x = xL + ((xR - xL) * i) / 40; pts.push([x, Math.min(ph(x), x <= 0 ? 0 : x >= L ? H : (H * x) / L)]); }
+          V.face(pts.map((q) => [q[0], q[1], Lz + 2e-3 * H]).concat([[xR, yB, Lz + 2e-3 * H], [xL, yB, Lz + 2e-3 * H]]), '#4aa3df', 0.16, null).liquid = false;
+          V.line(pts.map((q) => [q[0], q[1], Lz + 3e-3 * H]), UW, 1.6, [7, 4]);
+          V.label([xR, o.hw, Lz], 'phreatic line', UW);
+        }
+        if (o.q > 0) for (let i = 1; i <= 4; i++) { const x = L + ((xR - L) * i) / 5; V.arrow([x, 1.18 * H, Lz / 2], [x, H, Lz / 2], '#e67e22', 1.6, i === 4 ? { label: `q = ${f(o.q)} ${U.press}` } : {}); }
+        V.dim([xR, 0, Lz], [xR, H, Lz], `H = ${f(H)} ${U.len}`, [0.12 * H, 0, 0]);
       }
       V.autoBounds();
     },

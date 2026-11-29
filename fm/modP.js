@@ -194,7 +194,7 @@
           V.box(Math.min(...xs), Math.min(...ys), -z, Math.max(...xs), Math.max(...ys), z, it.o.c3 || '#cccccc', it.o.a3 || 0.85, it.o.s3 || null);
         } else if (it.t === 'dim') V.dim([it.a[0], it.a[1], dep / 2], [it.b[0], it.b[1], dep / 2], it.s, it.o3 || [0, 0, dep * 0.6]);
         else if (it.t === 'dot' && it.s) V.label([it.p[0], it.p[1], 0], it.s, it.c);
-        else if (it.t === 'arrow') { V.line([[it.a[0], it.a[1], 0], [it.b[0], it.b[1], 0]], (it.o && it.o.color) || '#c0392b', 3); if (it.o && it.o.label) V.label([it.b[0], it.b[1], 0], it.o.label, it.o.color); }
+        else if (it.t === 'arrow') { V.arrow([it.a[0], it.a[1], 0], [it.b[0], it.b[1], 0], (it.o && it.o.color) || '#c0392b', 3); if (it.o && it.o.label) V.label([it.b[0], it.b[1], 0], it.o.label, it.o.color); }
         else if (it.t === 'text' && it.o && it.o.in3) V.label([it.p[0], it.p[1], 0], it.s, it.o.color || '#1d2733');
       });
       V.autoBounds();

@@ -100,6 +100,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 .hint { font-size: 12px; color: var(--muted); padding: 0 4px; }
 svg .lbl { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; font-family: "IBM Plex Sans", system-ui, sans-serif; }
+svg .fbox-g { touch-action: none; }
+svg .fbox-g > rect.fbox { filter: drop-shadow(0 1px 2px rgba(20, 40, 60, 0.12)); }
+svg .fbox-btn { cursor: pointer; }
+svg .fbox-btn:hover > rect { fill: #dfe7ef; }
+svg .fbox-pill text { font-family: "IBM Plex Sans", system-ui, sans-serif; }
 
 /* results & solution */
 #msgs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }

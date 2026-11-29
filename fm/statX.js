@@ -256,7 +256,7 @@
         V.face([P3(wx0, 0, dep), P3(wx1, 0, dep), [wx1, -Lw * sn, dep], [wx0, -Lw * sn, dep]], WATER, 0.12, null);
         [wx0, wx1].forEach((xx) => V.face([P3(xx, 0, dep), P3(xx, 0, 0), P3(xx, Lw, 0), [xx, -Lw * sn, dep]], WATER, 0.12, null));
         const cp = P3(g.xp, g.yp, 0), nrm = [0, cs, sn], tail = [cp[0] + nrm[0] * span * 0.5, cp[1] + nrm[1] * span * 0.5, cp[2] + nrm[2] * span * 0.5];
-        V.line([tail, cp], '#c0392b', 3); V.label(tail, `F = ${f(g.F)} ${U.force}`, '#c0392b');
+        V.arrow(tail, cp, '#c0392b', 3); V.label(tail, `F = ${f(g.F)} ${U.force}`, '#c0392b');
         V.label(P3(g.G.xc, g.G.sc, 0), 'G', '#16a085'); V.label(cp, 'CP', '#c0392b');
         V.dim(P3(wx1, 0, 0), P3(wx1, g.yp, 0), `y_p = ${f(g.yp)} ${U.len}`, [span * 0.15, 0, 0]);
       } });
@@ -346,7 +346,8 @@
         sc.rect(cx - 0.6, -2.2, cx + 0.6, 0, { fill: liqCol(S), stroke: 'none', fop: 0.4 }, false);
         sc.lathe([[0, -2.2], [0.6, -2.2], [0.6, 0], [0, 0]], cx, liqCol(S), 0.25);
         sc.rect(cx - 0.62, -2.25, cx + 0.62, 0.9, { fill: 'none', stroke: '#2c3e50', sw: 1.5 }, false);
-        sc.line([cx - 0.6, 0], [cx + 0.6, 0], { stroke: WATERD, sw: 1.5 });
+        sc.line([cx - 0.6, 0], [cx + 0.6, 0], { stroke: WATERD, sw: 1.5, no3: true });
+        sc.add({ t: 'custom3', only3d: true, fn: (V) => V.circle(cx, 0, 0, 0.6, WATERD, 1.5) }); // free-surface rim
         const yb = -1.4 + shift;
         sc.circle([cx, yb], 0.28, { fill: '#f4f6f7', stroke: '#2c3e50', sw: 1.5 }, 'sphere', '#ecf0f1');
         sc.rect(cx - 0.05, yb + 0.26, cx + 0.05, yb + 2.1, { fill: '#f4f6f7', stroke: '#2c3e50', sw: 1.2 }, { fill: '#ecf0f1', alpha: 0.9, z0: -0.05, z1: 0.05 });
@@ -355,7 +356,7 @@
       const sh = Math.abs(g.dh) < 1e-12 ? 0 : g.dh > 0 ? 0.35 : -0.35; // exaggerated
       draw(0, g.S1, 0, `Liquid 1, S = ${f(g.S1)}`);
       draw(1.8, g.S2, sh, `Liquid 2, S = ${f(g.S2)}`);
-      sc.line([0.05, 0], [1.75, 0], { stroke: '#7f8c8d', dash: '3 3' });
+      sc.line([0.05, 0], [1.75, 0], { stroke: '#7f8c8d', dash: '3 3', no3: true });
       sc.text([2.5, 0.3], `Δh = ${f(g.dh * pick(U, 1000, 12))} ${pick(U, 'mm', 'in')} ${g.dh >= 0 ? 'higher' : 'deeper'}`, { color: '#c0392b' });
       sc.depth = 1.2;
       return sc;
@@ -534,6 +535,8 @@
       leg(xa, g.h1); leg(xb, g.h2);
       sc.line([0, -span * 0.25], [0, top * 1.1], { stroke: '#7f8c8d', dash: '8 4 2 4' });
       sc.text([span * 0.03, top * 1.12], `ω = ${f(g.w)} rad/s`, { color: '#c0392b', in3: true });
+      sc.add({ t: 'arc', c: [0, top * 1.06], r: 16, a0: -60, a1: 240, s: '', o: { color: '#c0392b', head: true } }); // rotation sense about the axis
+      sc.add({ t: 'custom3', only3d: true, fn: (V) => V.spin([0, top * 1.06, 0], 0.12 * span, '#c0392b') });
       const par = []; const xm = Math.max(Math.abs(xl), Math.abs(xr)) * 1.1;
       for (let i = 0; i <= 40; i++) { const xx = -xm + (2 * xm * i) / 40; const yy = g.zv + (g.w * g.w * xx * xx) / (2 * U.g); if (yy <= top * 1.1) par.push([xx, yy]); }
       if (par.length > 1) sc.pline(par, { stroke: WATERD, dash: '5 4', sw: 1.4 });

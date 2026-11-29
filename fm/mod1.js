@@ -231,7 +231,7 @@
   function inset(D, G, g, U) {
     const w = 190, hgt = 190, x0 = D.W - w - 12, y0 = 14;
     const grp = D.el('g', {});
-    D.el('rect', { x: x0, y: y0, width: w, height: hgt, rx: 8, fill: '#fff', stroke: '#cfd6de' }, grp);
+    D.el('rect', { x: x0, y: y0, width: w, height: hgt, rx: 8, fill: '#fff', stroke: '#cfd6de', class: 'fbox' }, grp);
     D.text([x0 + 8, y0 + 16], 'Front view (true shape)', { px: true, size: 11, color: '#566' }, grp);
     const xs = G.outline.map((p) => p[0]), ys = G.outline.map((p) => p[1]);
     const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
@@ -420,7 +420,7 @@
     V.label([CG[0], CG[1], Wz / 2], 'CG', '#16a085');
     V.label([CP[0], CP[1], Wz / 2], 'CP', '#c0392b');
     const L = 1.2;
-    V.line([[CP[0] - Fp.n[0] * L, CP[1] - Fp.n[1] * L, Wz / 2], [CP[0], CP[1], Wz / 2]], '#c0392b', 3);
+    V.arrow([CP[0] - Fp.n[0] * L, CP[1] - Fp.n[1] * L, Wz / 2], [CP[0], CP[1], Wz / 2], '#c0392b', 3);
     V.label([CP[0] - Fp.n[0] * L, CP[1] - Fp.n[1] * L, Wz / 2], `F = ${f(g.F)}`, '#c0392b');
     // dimensions
     const u = U.len, us = G.outline.map((p) => p[0]);

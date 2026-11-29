@@ -230,22 +230,14 @@
     bands.forEach((b) => {
       const c = (SOILS[b.soil] || SOILS.sand).c3d;
       V.box(x0, b.y0, z0, x1, b.y1, z1, c, b.alpha || 0.95, '#6b5b45');
-      if (b.sat) V.face([[x0, b.y0, z1 + 1e-4], [x1, b.y0, z1 + 1e-4], [x1, b.y1, z1 + 1e-4], [x0, b.y1, z1 + 1e-4]], '#4aa3df', 0.18, null);
+      if (b.sat) V.face([[x0, b.y0, z1 + 1e-4], [x1, b.y0, z1 + 1e-4], [x1, b.y1, z1 + 1e-4], [x0, b.y1, z1 + 1e-4]], '#4aa3df', 0.18, null).liquid = false; // pore water does not slosh
     });
   }
-  function arrow3D(V, a, b, col, lw, label, hsz) {
-    V.line([a, b], col, lw || 2.4);
-    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(d[0], d[1], d[2]) || 1;
-    const u = [d[0] / L, d[1] / L, d[2] / L];
-    const hs = hsz || L * 0.18;
-    // perpendicular in the x–y plane (or x–z if vertical-ish)
-    let pz = [-u[1], u[0], 0]; if (Math.hypot(pz[0], pz[1]) < 0.2) pz = [0, -u[2], u[1]];
-    const pl = Math.hypot(pz[0], pz[1], pz[2]) || 1; pz = pz.map((q) => q / pl);
-    const p1 = [b[0] - u[0] * hs + pz[0] * hs * 0.45, b[1] - u[1] * hs + pz[1] * hs * 0.45, b[2] - u[2] * hs + pz[2] * hs * 0.45];
-    const p2 = [b[0] - u[0] * hs - pz[0] * hs * 0.45, b[1] - u[1] * hs - pz[1] * hs * 0.45, b[2] - u[2] * hs - pz[2] * hs * 0.45];
-    V.line([p1, b, p2], col, lw || 2.4);
+  function arrow3D(V, a, b, col, lw, label) {
+    V.arrow(a, b, col, lw || 2.4);
     if (label) V.label(a, label, col);
   }
+
 
   root.GeoUI = { SOILS, SOIL_OPTS, soilDefs, soilFill, soilRect, wt, logSlider, layerEditor, chart, chartSurface, panels, soilBlock3D, arrow3D, niceStep };
 })(window);

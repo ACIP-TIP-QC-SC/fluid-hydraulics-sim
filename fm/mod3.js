@@ -242,8 +242,8 @@
     const a = [g.ah, g.av], l = Math.hypot(a[0], a[1]);
     if (l > 0) {
       const m = W([L / 2, 1.3 * H]);
-      V.line([[m[0] - (a[0] / l) * 0.2 * L, m[1] - (a[1] / l) * 0.2 * L, B / 2], [m[0] + (a[0] / l) * 0.2 * L, m[1] + (a[1] / l) * 0.2 * L, B / 2]], '#c0392b', 3);
-      V.label([m[0] + (a[0] / l) * 0.2 * L, m[1] + (a[1] / l) * 0.2 * L, B / 2], 'a', '#c0392b');
+      V.arrow([m[0] - (a[0] / l) * 0.2 * L, m[1] - (a[1] / l) * 0.2 * L, B / 2], [m[0] + (a[0] / l) * 0.2 * L, m[1] + (a[1] / l) * 0.2 * L, B / 2], '#c0392b', 3);
+      V.label([m[0] + (a[0] / l) * 0.2 * L, m[1] + (a[1] / l) * 0.2 * L, B / 2], `a = ${f(l)} ${U.acc || 'm/s²'}`, '#c0392b');
     }
     const u = U.len, gap = 0.15 * Math.max(L, H);
     const nrm = (x, y) => { const w = W([x, y]); return [w[0], w[1], 0]; };
@@ -380,6 +380,7 @@
     V.dim([R, 0, 0], [R, H, 0], `H = ${f(H)} ${u}`, [gap, 0, 0]);
     if (vis3 === g.zv && g.rim <= 1.35 * H) V.dim([-R, vis3, 0], [-R, g.rim, 0], `h = ${f(g.h)} ${u}`, [-gap, 0, 0], '#0b3d91');
     else V.label([-R - gap, 0.2 * H, R], `h = ${f(g.h)} ${u} (vertex to rim, partly imaginary)`, '#0b3d91');
+    V.spin([0, H * 1.2, 0], 0.45 * R, "#c0392b", { label: `ω = ${f(M3.state.rot.omega)} rad/s` });
     V.autoBounds();
   }
 

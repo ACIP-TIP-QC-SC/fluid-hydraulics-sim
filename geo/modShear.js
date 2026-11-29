@@ -21,8 +21,8 @@
   const set = (s, over) => { const b = clone(base); Object.keys(b).forEach((k) => { s[k] = typeof b[k] === 'object' ? Object.assign(b[k], (over || {})[k] || {}) : (over && over[k] !== undefined ? over[k] : b[k]); }); };
 
   function infoBox(D, lines, right) {
-    const w = Math.max(...lines.map((l) => l.length)) * 6.4 + 20, x = right ? D.W - w - 12 : 12;
-    D.el('rect', { x, y: 12, width: w, height: 14 + lines.length * 18, rx: 7, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9' });
+    const w = Math.max(...lines.map((l) => l.length)) * 6.4 + 42, x = right ? D.W - w - 12 : 12; // room for the minimize button
+    D.el('rect', { x, y: 12, width: w, height: 14 + lines.length * 18, rx: 7, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9', class: 'fbox', 'data-title': lines[lines.length - 1] });
     lines.forEach((l, i) => D.text([x + 10, 30 + i * 18], l, { px: true, size: 12, color: i === lines.length - 1 ? '#c0392b' : '#1d2733', weight: i === lines.length - 1 ? 700 : 600 }));
   }
 

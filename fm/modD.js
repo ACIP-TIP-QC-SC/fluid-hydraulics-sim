@@ -194,8 +194,8 @@
       D.text([toe[0] - 36, toe[1] - 40], 'RM', { px: true, color: '#1e8449', size: 11.5, anchor: 'end' });
       D.text([toe[0] - 50, toe[1] - 58], 'OM', { px: true, color: '#c0392b', size: 11.5, anchor: 'end' });
       D.dot([B, 0], '#2c3e50', '', { r: 4 });
-      const bx = D.W - 250, by = 14;
-      D.el('rect', { x: bx, y: by, width: 236, height: 92, rx: 8, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9' });
+      const bx = D.W - 264, by = 14;
+      D.el('rect', { x: bx, y: by, width: 250, height: 92, rx: 8, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9', class: 'fbox', 'data-title': `FS_OT = ${f(g.OM > 0 ? g.RM / g.OM : Infinity)}` });
       D.text([bx + 10, by + 18], 'Moments about the toe (O)', { px: true, size: 11.5, color: '#34495e' });
       D.text([bx + 10, by + 38], `RM = ${f(g.RM)} ${Mu}  (resisting, ↺)`, { px: true, size: 12, color: '#1e8449' });
       D.text([bx + 10, by + 56], `OM = ${f(g.OM)} ${Mu}  (overturning, ↻)`, { px: true, size: 12, color: '#c0392b' });
@@ -217,9 +217,7 @@
       const zf = Lz; // front face
       if (s.showSplit) g.comps.forEach((c) => V.line(c.pts.concat([c.pts[0]]).map((q) => [q[0], q[1], zf + 1e-3]), '#2c3e50', 1.2, [6, 4]));
       const arrow = (a, b, col, label, lw) => {
-        V.line([a, b], col, lw || 2.5);
-        const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(d[0], d[1]) || 1, ux = d[0] / L, uy = d[1] / L, hs = 0.04 * H;
-        V.line([[b[0] - ux * hs - uy * hs * 0.5, b[1] - uy * hs + ux * hs * 0.5, b[2]], b, [b[0] - ux * hs + uy * hs * 0.5, b[1] - uy * hs - ux * hs * 0.5, b[2]]], col, lw || 2.5);
+        V.arrow(a, b, col, lw || 2.5);
         if (label) V.label(a, label, col);
       };
       const zm = zf;

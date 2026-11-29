@@ -172,7 +172,7 @@
       const span = Math.max(x1 - x0, y1 - y0, 1e-6) * 1.3, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
       const bw = 170, bh = 150, bx = D.W - bw - 12, by = 12, sc = Math.min(bw - 24, bh - 34) / span;
       const X = (x) => bx + bw / 2 + (x - cx) * sc, Y = (y) => by + 18 + (bh - 18) / 2 - (y - cy) * sc;
-      D.el('rect', { x: bx, y: by, width: bw, height: bh, rx: 7, fill: '#ffffff', 'fill-opacity': 0.94, stroke: '#c4ced9' });
+      D.el('rect', { x: bx, y: by, width: bw, height: bh, rx: 7, fill: '#ffffff', 'fill-opacity': 0.94, stroke: '#c4ced9', class: 'fbox' });
       D.text([bx + 8, by + 14], 'Plan view', { px: true, size: 11, color: '#34495e' });
       if (s.type === 'rect') s.rects.forEach((r, i) => { D.el('rect', { x: X(r.x - r.B / 2), y: Y(r.y + r.L / 2), width: r.B * sc, height: r.L * sc, fill: LOAD, 'fill-opacity': 0.25, stroke: '#b9581c', 'stroke-width': 1.2 }); if (s.rects.length > 1) D.text([X(r.x), Y(r.y) + 4], `R${i + 1}`, { px: true, anchor: 'middle', size: 10, color: '#b9581c' }); });
       if (s.type === 'circle') D.el('circle', { cx: X(0), cy: Y(0), r: s.circle.R * sc, fill: LOAD, 'fill-opacity': 0.25, stroke: '#b9581c', 'stroke-width': 1.2 });

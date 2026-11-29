@@ -229,7 +229,7 @@
           sc.arrow([2.4, 1.4], [2.4, -0.2], { color: GREEN, label: `V = ${f(g.V)} ${u.v}`, ldx: 8 });
           sc.autoBounds(0.1); sc.padR = 120; return sc;
         }
-        sc.rect(-2, -3, 2, 3, { fill: OIL, stroke: 'none', fop: 0.35 }, false);
+        sc.rect(-2, -3, 2, 3, { fill: OIL, stroke: 'none', fop: 0.35 }, { fill: OIL, alpha: 0.22 }); // the fluid, also in 3D
         sc.line([-2, -3], [-2, 3.3], { stroke: INK, sw: 3 }); sc.line([2, -3], [2, 3.3], { stroke: INK, sw: 3 }); sc.line([-2, -3], [2, -3], { stroke: INK, sw: 3 });
         sc.circle([0, 0], 0.45, { fill: STEEL, stroke: INK, sw: 2 }, 'sphere', STEEL);
         const dn = !g.up;
@@ -238,7 +238,7 @@
         if (g.W > 0) { sc.arrow([-0.7, -0.3], [-0.7, -1.7], { color: INK, label: `W = ${f(g.W)} ${u.F}`, lp: 'head', anchor: 'end', ldx: -6 }); sc.arrow([-1.2, 0.3], [-1.2, 1.7], { color: '#2980b9', label: g.FB > 0 ? `F_B = ${f(g.FB)} ${u.F}` : 'F_B', lp: 'head', anchor: 'end', ldx: -6 }); }
         else sc.arrow([-0.9, dn ? -0.3 : 0.3], [-0.9, dn ? -1.9 : 1.9], { color: INK, label: `${dn ? 'W − F_B' : 'F_B − W'} = ${f(g.FD)} ${u.F}`, lp: 'head', anchor: 'end', ldx: -6 });
         sc.text([0.5, -2.7], 'terminal velocity: forces balance', { size: 11, color: '#7f8c8d' });
-        sc.text([-1.8, -3.5], `D = ${f(g.D / u.dF)} ${u.du}`, { size: 12, in3: true });
+        sc.dim([-0.45, 0], [0.45, 0], `D = ${f(g.D / u.dF)} ${u.du}`, -46); // drawn size; the sphere is not to scale
         sc.autoBounds(0.1); sc.padR = 120; return sc;
       }
       if (g.kind === 'wing') {

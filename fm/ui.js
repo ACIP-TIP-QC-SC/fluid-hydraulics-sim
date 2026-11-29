@@ -266,7 +266,7 @@
     if (!svg || svg.hasAttribute('hidden')) return;
     const vb = svg.viewBox && svg.viewBox.baseVal;
     const W = (vb && vb.width) || svg.clientWidth, H = (vb && vb.height) || svg.clientHeight;
-    const texts = [...svg.querySelectorAll('text.lbl')].filter((t) => (t.textContent || '').trim());
+    const texts = [...svg.querySelectorAll('text.lbl')].filter((t) => (t.textContent || '').trim() && !t.closest('.fbox-g'));
     if (!texts.length) return;
     const num = (e, k) => parseFloat(e.getAttribute(k)) || 0;
     const segs = [];
@@ -325,5 +325,87 @@
     });
   }
 
-  root.UI = { h, Controls, Draw2D, svgEl: s, COL, fmt, SG_PRESETS, declutter };
+  /**
+   * Floating info boxes. A diagram's result box or inset (a rect with class "fbox") and the items
+   * drawn inside it become one group the viewer can drag anywhere on the diagram or minimize to a
+   * small title pill. Position and state are kept per module and box, so they survive redraws.
+   */
+  const FBOX = new Map();
+  function floatBoxes(svg, key) {
+    if (!svg || svg.hasAttribute('hidden')) return;
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const W = (vb && vb.width) || svg.clientWidth, H = (vb && vb.height) || svg.clientHeight;
+    [...svg.querySelectorAll('rect.fbox')].forEach((rect, idx) => {
+      const par = rect.parentNode, num = (k) => parseFloat(rect.getAttribute(k)) || 0;
+      const bx = num('x'), by = num('y'), bw = num('width'), bh = num('height');
+      const g = s('g', { class: 'fbox-g' });
+      par.insertBefore(g, rect);
+      // the box and everything drawn right after it that lies inside it
+      const inside = (el) => { try { const b = el.getBBox(); return b.x >= bx - 3 && b.y >= by - 3 && b.x + b.width <= bx + bw + 3 && b.y + b.height <= by + bh + 3; } catch (e) { return false; } };
+      let n = rect.nextSibling;
+      g.appendChild(rect);
+      while (n) { const nx = n.nextSibling; if (n.nodeType !== 1 || !inside(n)) break; g.appendChild(n); n = nx; }
+      const body = [...g.childNodes];
+      body.forEach((el) => { if (el.tagName === 'text') el.dataset.fixed = '1'; });
+      const first = g.querySelector('text');
+      const title = (rect.getAttribute('data-title') || (first && first.textContent) || 'Info').trim();
+      const id = `${svg.id}|${key || ''}|${idx}|${title.split(/[=:(]/)[0].trim()}`;
+      const st = FBOX.get(id) || { dx: 0, dy: 0, min: false };
+      FBOX.set(id, st);
+      // minimize button (top-right of the box)
+      const btn = s('g', { class: 'fbox-btn', role: 'button', 'aria-label': 'Minimize' }, g);
+      s('rect', { x: bx + bw - 20, y: by + 4, width: 16, height: 16, rx: 4, fill: '#eef2f6', stroke: '#c4ced9' }, btn);
+      s('line', { x1: bx + bw - 16, y1: by + 12, x2: bx + bw - 8, y2: by + 12, stroke: '#34495e', 'stroke-width': 1.6 }, btn);
+      s('title', {}, btn).textContent = 'Minimize';
+      // the minimized pill
+      const pill = s('g', { class: 'fbox-pill' }, g);
+      const ttxt = title.length > 34 ? title.slice(0, 33) + '…' : title;
+      const pt = s('text', { x: bx + 10, y: by + 15, 'font-size': 11.5, 'font-weight': 600, fill: '#1d2733' }, pill);
+      pt.textContent = ttxt; pt.dataset.fixed = '1';
+      let tw = ttxt.length * 6.4; try { tw = pt.getComputedTextLength() || tw; } catch (e) {}
+      const pr = s('rect', { x: bx, y: by, width: tw + 42, height: 22, rx: 11, fill: '#ffffff', 'fill-opacity': 0.96, stroke: '#9fb0c2' });
+      pill.insertBefore(pr, pt);
+      const pb = s('g', { class: 'fbox-btn', role: 'button', 'aria-label': 'Restore' }, pill);
+      s('rect', { x: bx + tw + 20, y: by + 3, width: 16, height: 16, rx: 4, fill: '#eef2f6', stroke: '#c4ced9' }, pb);
+      s('line', { x1: bx + tw + 24, y1: by + 11, x2: bx + tw + 32, y2: by + 11, stroke: '#34495e', 'stroke-width': 1.6 }, pb);
+      s('line', { x1: bx + tw + 28, y1: by + 7, x2: bx + tw + 28, y2: by + 15, stroke: '#34495e', 'stroke-width': 1.6 }, pb);
+      s('title', {}, pb).textContent = 'Show';
+      const size = () => (st.min ? [tw + 42, 22] : [bw, bh]);
+      const clamp = () => { const [w, h] = size(); st.dx = Math.max(2 - bx, Math.min(W - 2 - bx - w, st.dx)); st.dy = Math.max(2 - by, Math.min(H - 2 - by - h, st.dy)); };
+      const apply = () => {
+        clamp();
+        g.setAttribute('transform', `translate(${st.dx.toFixed(1)},${st.dy.toFixed(1)})`);
+        body.concat([btn]).forEach((el) => (el.style.display = st.min ? 'none' : ''));
+        pill.style.display = st.min ? '' : 'none';
+      };
+      apply();
+      g.style.cursor = 'move';
+      s('title', {}, g).textContent = 'Drag to move · − to minimize';
+      let drag = null;
+      g.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        e.stopPropagation(); e.preventDefault();
+        const m = svg.getScreenCTM(); const k = m ? m.a : 1;
+        drag = { x: e.clientX, y: e.clientY, dx: st.dx, dy: st.dy, k: k || 1, moved: false, btn: e.target.closest('.fbox-btn') };
+        g.setPointerCapture(e.pointerId);
+      });
+      g.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const ddx = (e.clientX - drag.x) / drag.k, ddy = (e.clientY - drag.y) / drag.k;
+        if (!drag.moved && Math.hypot(ddx, ddy) < 3) return;
+        drag.moved = true; st.dx = drag.dx + ddx; st.dy = drag.dy + ddy; apply();
+      });
+      const up = (e) => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        if (!d.moved && d.btn) { st.min = !st.min; apply(); }
+        e.stopPropagation();
+      };
+      g.addEventListener('pointerup', up); g.addEventListener('pointercancel', () => (drag = null));
+      g.addEventListener('click', (e) => e.stopPropagation());
+      g.addEventListener('dblclick', (e) => { e.stopPropagation(); st.dx = 0; st.dy = 0; apply(); });
+    });
+  }
+
+  root.UI = { h, Controls, Draw2D, svgEl: s, COL, fmt, SG_PRESETS, declutter, floatBoxes };
 })(window);

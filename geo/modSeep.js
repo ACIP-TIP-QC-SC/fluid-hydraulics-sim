@@ -259,8 +259,8 @@
 
   /** Small result box in the top-left corner of a Draw2D diagram. */
   function infoBox(D, lines) {
-    const w = Math.max(...lines.map((l) => l.length)) * 6.6 + 20;
-    D.el('rect', { x: 12, y: 12, width: w, height: 14 + lines.length * 18, rx: 7, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9' });
+    const w = Math.max(...lines.map((l) => l.length)) * 6.6 + 42; // room for the minimize button
+    D.el('rect', { x: 12, y: 12, width: w, height: 14 + lines.length * 18, rx: 7, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9', class: 'fbox', 'data-title': lines[lines.length - 1] });
     lines.forEach((l, i) => D.text([22, 30 + i * 18], l, { px: true, size: 12, color: i === lines.length - 1 ? '#c0392b' : '#1d2733', weight: i === lines.length - 1 ? 700 : 600 }));
   }
 
@@ -381,10 +381,32 @@
     if (g.conf) D.text([0.5 * R, g.b], `b = ${f(g.b)} ${U.len}`, { dy: -4, size: 11, color: '#5b4a35' });
   }
   function well3D(V, g, U) {
-    const R = g.r2 * 1.2, Ht = Math.max(g.H0, g.h2) * 1.1;
-    G.soilBlock3D(V, 0, R, 0, 0.5 * R, [{ y0: 0, y1: Ht, soil: g.conf ? 'clay' : 'sand', sat: true }]);
-    [[0, 'pumped well'], [g.r1, 'r₁'], [g.r2, 'r₂']].forEach(([r, t]) => { V.line([[r, 0, 0.25 * R], [r, Ht * 1.15, 0.25 * R]], '#2c3e50', 2); V.label([r, Ht * 1.15, 0.25 * R], t, '#2c3e50'); });
-    V.label([R / 2, Ht, 0.5 * R], `k = ${f(g.k * 86400)} ${U.len}/day`, '#1f6fa8');
+    const R = g.r2 * 1.2, Ht = Math.max(g.H0, g.h2) * 1.1, Z = 0.5 * R, zw = 0.25 * R;
+    G.soilBlock3D(V, 0, R, 0, Z, g.conf ? [{ y0: 0, y1: g.b, soil: 'sand' }, { y0: g.b, y1: Ht, soil: 'clay', alpha: 0.6 }] : [{ y0: 0, y1: Ht, soil: 'sand', alpha: 0.75 }]);
+    // drawdown curve (same h(r) as the 2D section) on the front and back faces, with the water surface between
+    const rw = 0.02 * R, pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const r = rw + ((R - rw) * i) / 40, t = Math.log(r / g.r1) / Math.log(g.r2 / g.r1);
+      pts.push([r, g.conf ? g.h1 + (g.h2 - g.h1) * t : Math.sqrt(Math.max(0, g.h1 * g.h1 + (g.h2 * g.h2 - g.h1 * g.h1) * t))]);
+    }
+    const eps = 1e-3 * R;
+    V.face([[0, 0, Z + eps]].concat(pts.map((q) => [q[0], q[1], Z + eps]), [[R, 0, Z + eps]]), '#4aa3df', 0.3, null).liquid = false; // saturated zone (front)
+    for (let i = 0; i < pts.length - 1; i++) V.face([[pts[i][0], pts[i][1], 0], [pts[i + 1][0], pts[i + 1][1], 0], [pts[i + 1][0], pts[i + 1][1], Z], [pts[i][0], pts[i][1], Z]], '#4aa3df', 0.35, null).liquid = false;
+    V.line(pts.map((q) => [q[0], q[1], Z + eps]), '#1f6fa8', 2.4);
+    V.line([[0, g.H0, Z + eps], [R, g.H0, Z + eps]], '#1f6fa8', 1.2, [6, 4]);
+    V.label([R, g.H0, Z], g.conf ? 'static piezometric level' : 'static water table', '#1f6fa8');
+    // wells: the pumped well at r = 0 and observation wells at r₁ and r₂, each with its water column
+    const pipe = (x, r, y1, fill, a) => V.lathe([[0, 0], [r, 0], [r, y1], [0, y1]], fill, a, null, 16, x, zw);
+    pipe(0, 0.018 * R, Ht * 1.12, '#ecf0f1', 0.55);
+    V.arrow([0, Ht * 1.12, zw], [0, Ht * 1.3, zw], '#1f6fa8', 2.4, { label: `Q = ${f(g.Q * 86400)} ${U.len}³/day`, lp: 'head' });
+    [[g.r1, g.h1, '1'], [g.r2, g.h2, '2']].forEach(([r, hh, n]) => {
+      pipe(r, 0.011 * R, Ht * 1.05, '#ecf0f1', 0.45);
+      pipe(r, 0.009 * R, hh, '#4aa3df', 0.85);
+      V.dim([r, 0, Z], [r, hh, Z], `h${n} = ${f(hh)} ${U.len}`, [0.06 * R, 0, 0.12 * R], '#1f6fa8');
+      V.dim([0, 0, Z], [r, 0, Z], `r${n} = ${f(r)} ${U.len}`, [0, -0.07 * Ht * (n === '1' ? 1 : 2.2), 0.1 * R]);
+    });
+    V.label([0, Ht * 1.12, zw], 'pumped well', '#2c3e50');
+    V.label([R / 2, 0.35 * Ht, Z], `k = ${f(g.k * 86400)} ${U.len}/day`, '#1f6fa8');
     V.autoBounds();
   }
   /* ---------- aquifer / sloping layer ---------- */
@@ -611,7 +633,7 @@
     else { if (g.du > 0) D.dim([0, T - g.du], [0, T], `${f(g.du)}`, -12, { anchor: 'end', ldx: -6 }); if (g.dd > 0) D.dim([B, T - g.dd], [B, T], `${f(g.dd)}`, 12); }
     // info box
     const bx = 12, by = 12;
-    D.el('rect', { x: bx, y: by, width: 262, height: 64, rx: 7, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9' });
+    D.el('rect', { x: bx, y: by, width: 284, height: 64, rx: 7, fill: '#ffffff', 'fill-opacity': 0.92, stroke: '#c4ced9', class: 'fbox', 'data-title': `q = ${f(res.out[1].v)} ${U.qplDay}` });
     D.text([bx + 10, by + 18], `N_f = ${f(g.Nf, 3)},  N_d = ${f(g.Nd, 3)}${g.given ? ' (given)' : ''}`, { px: true, size: 12, color: '#1d2733' });
     D.text([bx + 10, by + 36], `q = k ΔH N_f/N_d = ${f(res.out[1].v)} ${U.qplDay}`, { px: true, size: 12, color: '#c0392b' });
     D.text([bx + 10, by + 54], `ΔH = ${f(g.dH)} ${Lu},  Δh per drop = ${f(g.dH / g.Nd)}`, { px: true, size: 11.5, color: '#34495e' });

@@ -116,15 +116,15 @@
         V.extrude([P(s0, 0), P(s0 + s.L, 0), P(s0 + s.L, tf), P(s0, tf)], -s.B / 2, s.B / 2, OIL, 0.85, OILD);
         V.extrude([P(s0, tf), P(s0 + s.L, tf), P(s0 + s.L, tf + hb), P(s0, tf + hb)], -s.B / 2, s.B / 2, BLOCK, 0.95, '#7f5539');
         const c = P(s0 + s.L / 2, tf + hb / 2);
-        V.line([[c[0], c[1], s.B / 2 + 0.02 * s.L], [c[0], c[1] - 0.6 * s.L, s.B / 2 + 0.02 * s.L]], '#2c3e50', 3); V.label([c[0], c[1] - 0.6 * s.L, s.B / 2 + 0.02 * s.L], `W = ${f(g.W)} ${u.F}`, '#2c3e50');
+        V.arrow([c[0], c[1], s.B / 2 + 0.02 * s.L], [c[0], c[1] - 0.6 * s.L, s.B / 2 + 0.02 * s.L], '#2c3e50', 3); V.label([c[0], c[1] - 0.6 * s.L, s.B / 2 + 0.02 * s.L], `W = ${f(g.W)} ${u.F}`, '#2c3e50');
         const vs = s.solve === 'up' ? -1 : 1, a = P(s0 + s.L / 2, tf + hb + 0.15 * s.L), b = P(s0 + s.L / 2 + vs * 0.5 * s.L, tf + hb + 0.15 * s.L);
-        V.line([[a[0], a[1], 0], [b[0], b[1], 0]], '#c0392b', 3); V.label([b[0], b[1], 0], `V = ${f(g.V)} ${u.V}`, '#c0392b');
+        V.arrow([a[0], a[1], 0], [b[0], b[1], 0], '#c0392b', 3); V.label([b[0], b[1], 0], `V = ${f(g.V)} ${u.V}`, '#c0392b');
         // film drag on the block's front face (opposite the motion) and, when a push is needed, P
         const zf = s.B / 2 + 0.02 * s.L, Ar = 0.4 * s.L;
         const tA = vs > 0 ? P(s0, tf + 0.3 * hb) : P(s0 + s.L, tf + 0.3 * hb), tB = [tA[0] - vs * d[0] * Ar, tA[1] - vs * d[1] * Ar];
-        V.line([[tA[0], tA[1], zf], [tB[0], tB[1], zf]], OILD, 3); V.label([tB[0], tB[1], zf], `τA = ${f(g.tau * g.A)} ${u.F}`, OILD);
-        if (s.theta > 0) { const wA = P(s0 + s.L, tf + 0.72 * hb), wB = [wA[0] + d[0] * Ar, wA[1] + d[1] * Ar]; V.line([[wA[0], wA[1], zf], [wB[0], wB[1], zf]], '#7d3c98', 3); V.label([wB[0], wB[1], zf], `W sin θ = ${f(g.Wp)} ${u.F}`, '#7d3c98'); }
-        if (vs < 0) { const pB = P(s0, tf + 0.55 * hb), pA = [pB[0] - d[0] * Ar * 1.2, pB[1] - d[1] * Ar * 1.2]; V.line([[pA[0], pA[1], zf], [pB[0], pB[1], zf]], '#1e8449', 3); V.label([pA[0], pA[1], zf], `P = ${f(g.F)} ${u.F}`, '#1e8449'); }
+        V.arrow([tA[0], tA[1], zf], [tB[0], tB[1], zf], OILD, 3); V.label([tB[0], tB[1], zf], `τA = ${f(g.tau * g.A)} ${u.F}`, OILD);
+        if (s.theta > 0) { const wA = P(s0 + s.L, tf + 0.72 * hb), wB = [wA[0] + d[0] * Ar, wA[1] + d[1] * Ar]; V.arrow([wA[0], wA[1], zf], [wB[0], wB[1], zf], '#7d3c98', 3); V.label([wB[0], wB[1], zf], `W sin θ = ${f(g.Wp)} ${u.F}`, '#7d3c98'); }
+        if (vs < 0) { const pB = P(s0, tf + 0.55 * hb), pA = [pB[0] - d[0] * Ar * 1.2, pB[1] - d[1] * Ar * 1.2]; V.arrow([pA[0], pA[1], zf], [pB[0], pB[1], zf], '#1e8449', 3); V.label([pA[0], pA[1], zf], `P = ${f(g.F)} ${u.F}`, '#1e8449'); }
         V.dim([P(s0, tf + hb)[0], P(s0, tf + hb)[1], s.B / 2], [P(s0 + s.L, tf + hb)[0], P(s0 + s.L, tf + hb)[1], s.B / 2], `L = ${f(s.L)} ${u.len}`, [n[0] * 0.2 * s.L, n[1] * 0.2 * s.L, 0]);
         const q = P(s0 + s.L, tf); V.dim([q[0], q[1], -s.B / 2], [q[0], q[1], s.B / 2], `B = ${f(s.B)} ${u.len}`, [0.4 * s.L, 0, 0]);
         V.label([Lr * Math.cos(th) * 0.8, 0.02, zb], `θ = ${f(s.theta)}°`, '#34495e');
@@ -138,7 +138,7 @@
         V.box(-Wd, 0, -Wd / 2, Wd, Hs, Wd / 2, OIL, 0.18, null);
         const yb = y(g.y2), yt = y(g.y2 + g.tp);
         V.box(-Wd / 2, yb, -Wd / 2, Wd / 2, Math.max(yt, yb + 0.01 * Wd), Wd / 2, '#5d6d7e', 0.95, '#1b2631');
-        V.line([[Wd / 2, (yb + yt) / 2, 0], [Wd * 1.1, (yb + yt) / 2, 0]], '#c0392b', 3); V.label([Wd * 1.1, (yb + yt) / 2, 0], `F = ${f(g.F)} ${u.F}, V = ${f(g.V)} ${u.V}`, '#c0392b');
+        V.arrow([Wd / 2, (yb + yt) / 2, 0], [Wd * 1.1, (yb + yt) / 2, 0], '#c0392b', 3); V.label([Wd * 1.1, (yb + yt) / 2, 0], `F = ${f(g.F)} ${u.F}, V = ${f(g.V)} ${u.V}`, '#c0392b');
         V.dim([-Wd, yt, Wd / 2], [-Wd, Hs, Wd / 2], `y₁ = ${f(s.y1)} ${u.t}`, [-0.2 * Wd, 0, 0]);
         V.dim([-Wd, 0, Wd / 2], [-Wd, yb, Wd / 2], `y₂ = ${f(g.y2 / u.tF)} ${u.t}`, [-0.2 * Wd, 0, 0]);
         V.dim([-Wd / 2, yt, Wd / 2], [Wd / 2, yt, Wd / 2], `√A = ${f(Wd)} ${u.len}`, [0, 0, 0.25 * Wd]);
@@ -147,7 +147,7 @@
         V.lathe([[r + c, 0], [r + c + 0.4 * r, 0], [r + c + 0.4 * r, L], [r + c, L]], STEEL, 0.35, null, 36);
         V.lathe([[r, 0], [r + c, 0], [r + c, L], [r, L]], OIL, 0.4, null, 36);
         V.lathe([[0, -0.6 * L], [r, -0.6 * L], [r, 1.6 * L], [0, 1.6 * L]], '#7f8c8d', 0.95, null, 36);
-        if (s.motion === 'rotate') V.circle(0, 1.7 * L, 0, r * 1.6, '#c0392b', 2.5); else V.line([[0, 1.6 * L, 0], [0, 2.1 * L, 0]], '#c0392b', 3);
+        if (s.motion === 'rotate') V.spin([0, 1.7 * L, 0], r * 1.6, '#c0392b', { lw: 2.5 }); else V.arrow([0, 1.6 * L, 0], [0, 2.1 * L, 0], '#c0392b', 3);
         V.label([r * 1.6, 1.7 * L, 0], s.motion === 'rotate' ? `N = ${f(s.N)} rpm, T = ${f(g.T)} ${u.T}` : `V = ${f(g.V)} ${u.V}, F = ${f(g.F)} ${u.F}`, '#c0392b');
         V.dim([-r, 1.6 * L, 0], [r, 1.6 * L, 0], `D = ${f(s.D)} ${u.len}`, [0, 0.15 * L, 0]);
         V.dim([r + c + 0.4 * r, 0, 0], [r + c + 0.4 * r, L, 0], `L = ${f(L)} ${u.len}`, [0.5 * r, 0, 0]);
@@ -169,7 +169,7 @@
           V.dim([-R, H + 0.1 * R, 0], [R, H + 0.1 * R, 0], `2R = ${f(2 * R)} ${u.len}`, [0, 0.4 * R, 0]);
           V.dim([1.4 * R, 0, 0], [1.4 * R, H, 0], `H = ${f(H)} ${u.len}`, [0.3 * R, 0, 0]);
         }
-        V.circle(0, (s.sub === 'disk' ? 1.2 : 1) * R + (s.sub === 'cone' ? s.H : 0), 0, 0.5 * R, '#c0392b', 2.5);
+        V.spin([0, (s.sub === 'disk' ? 1.2 : 1) * R + (s.sub === 'cone' ? s.H : 0), 0], 0.5 * R, '#c0392b', { lw: 2.5 });
         V.label([0.5 * R, (s.sub === 'disk' ? 1.2 * R : s.H + R), 0], `N = ${f(s.N)} rpm, T = ${f(g.T)} ${u.T}`, '#c0392b');
         V.label([R, 0, 0], `film t = ${f(s.t)} ${u.t}`, OILD);
       } else {
@@ -177,7 +177,7 @@
         V.lathe([[0, -tb - 0.1 * R], [R + c + 0.15 * R, -tb - 0.1 * R], [R + c + 0.15 * R, 1.15 * L], [R + c, 1.15 * L], [R + c, -tb], [0, -tb]], STEEL, 0.3, null, 40);
         V.lathe([[0, -tb], [R + c, -tb], [R + c, L], [R, L], [R, 0], [0, 0]], OIL, 0.35, null, 40);
         V.lathe([[0, 0], [R, 0], [R, 1.3 * L], [0, 1.3 * L]], '#7f8c8d', 0.95, null, 40);
-        V.circle(0, 1.4 * L, 0, R * 0.8, '#c0392b', 2.5);
+        V.spin([0, 1.4 * L, 0], R * 0.8, '#c0392b', { lw: 2.5 });
         V.label([R, 1.4 * L, 0], `N = ${f(s.N)} rpm, T = ${f(s.Tq)} ${u.T}`, '#c0392b');
         V.dim([R + c + 0.15 * R, 0, 0], [R + c + 0.15 * R, L, 0], `L = ${f(L)} ${u.len}`, [0.4 * R, 0, 0]);
         V.dim([-R, 1.3 * L, 0], [R, 1.3 * L, 0], `2R = ${f(2 * R)} ${u.len}`, [0, 0.25 * L, 0]);
@@ -189,7 +189,7 @@
   /* ---------- 2D views ---------- */
   function profileInset(D, x0, y0, w, h, label, twoSided) {
     // velocity-profile inset (px coordinates)
-    D.el('rect', { x: x0, y: y0, width: w, height: h, fill: '#fff', stroke: '#c4ced9', rx: 6 });
+    D.el('rect', { x: x0, y: y0, width: w, height: h, fill: '#fff', stroke: '#c4ced9', rx: 6, class: 'fbox' });
     D.text([x0 + 8, y0 + 16], label, { px: true, size: 11, color: '#5d6b7a' });
     const ym = twoSided ? y0 + h / 2 : y0 + h - 14, yt = y0 + 26, yb = y0 + h - 14, xl = x0 + 20, xr = x0 + w - 24;
     D.lineP([xl, yt], [xl, yb], { stroke: '#34495e', sw: 2 });
@@ -275,7 +275,7 @@
     D.dim([-0.2 * L, -r], [-0.2 * L, r], `D = ${f(s.D)} ${u.len}`, 12, { anchor: 'end', ldx: -8 });
     D.text([L, -(r + c / 2)], `clearance t = ${f(s.t)} ${u.t} (exaggerated)`, { dx: 8, dy: 4, size: 11, color: OILD });
     if (s.motion === 'rotate') {
-      D.arc([1.3 * L, 0], 26, -60, 240, `N = ${f(s.N)} rpm`, { color: '#c0392b' });
+      D.arc([1.3 * L, 0], 26, -60, 240, `N = ${f(s.N)} rpm`, { color: '#c0392b', head: true });
       D.text([1.2 * L, r + 0.25 * r], `T = ${f(g.T)} ${u.T}`, { color: '#c0392b', size: 13 });
     } else {
       D.arrow([1.5 * L, 0], [1.5 * L + 0.25 * L, 0], { color: '#c0392b', w: 3, label: `V = ${f(g.V)} ${u.V}, F = ${f(g.F)} ${u.F}`, lp: 'tail', ldy: -10 });
@@ -304,7 +304,7 @@
       D.dim([1.5 * R, 0], [1.5 * R, H], `H = ${f(H)} ${u.len}`, -10, { anchor: 'start', ldx: 8 });
       D.text([R * 0.5, H * 0.5], `α = ${f(g.alpha / DEG)}°`, { dx: 12, color: '#34495e' });
     }
-    D.arc([0, top + 0.95 * R], 24, -60, 240, `N = ${f(s.N)} rpm`, { color: '#c0392b' });
+    D.arc([0, top + 0.95 * R], 24, -60, 240, `N = ${f(s.N)} rpm`, { color: '#c0392b', head: true });
     D.text([0.35 * R, top + 0.6 * R], `T = ${f(g.T)} ${u.T}`, { color: '#c0392b', size: 13 });
     D.text([R, tf / 2], `film t = ${f(s.t)} ${u.t} (exaggerated)`, { dx: 12, dy: 4, size: 11, color: OILD });
     D.text([D.W - 170, 30], 'τ = μ ω r / t grows with r', { px: true, size: 11, color: '#34495e' });
@@ -320,7 +320,7 @@
     D.dim([R + c + w, 0], [R + c + w, L], `L = ${f(L)} ${u.len}`, -14, { anchor: 'start', ldx: 8 });
     D.dim([-R, 1.35 * L], [R, 1.35 * L], `2R = ${f(2 * R)} ${u.len}`, -14);
     D.text([-R - c - w, L * 0.5], `gap t = ${f(s.t)} ${u.t}`, { dx: -6, anchor: 'end', size: 11, color: OILD });
-    D.arc([0, 1.42 * L], 22, -60, 240, `N = ${f(s.N)} rpm`, { color: '#c0392b' });
+    D.arc([0, 1.42 * L], 22, -60, 240, `N = ${f(s.N)} rpm`, { color: '#c0392b', head: true });
     D.text([D.W - 170, 30], `T = ${f(s.Tq)} ${u.T}`, { px: true, size: 13, color: '#c0392b' });
     D.text([D.W - 170, 50], `μ = ${f(g.mu)} ${u.mu}`, { px: true, size: 13, color: '#1e8449' });
   }

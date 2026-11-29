@@ -102,11 +102,12 @@
       $('resetIso').hidden = true;
       svg.style.cursor = m.onClick ? 'crosshair' : '';
       if (!res.ok) emptyMsg(svg, res);
-      else { m.draw2D(svg, res, U, { showP: App.showP }); if (!m.noDeclutter && root.UI.declutter) root.UI.declutter(svg); }
+      else { m.draw2D(svg, res, U, { showP: App.showP }); if (!m.noDeclutter && root.UI.declutter) root.UI.declutter(svg); UI.floatBoxes(svg, m.id + '.' + (m.state && (m.state.sub || m.state.kind || m.state.type) || '')); }
     } else {
       svg.setAttribute('hidden', ''); cv.removeAttribute('hidden');
       $('resetIso').hidden = false;
       view3d.clear();
+      view3d.sloshOn = m.id === 'seep'; // tanks and reservoirs slosh; pore water in soil stays put
       if (res.ok) m.draw3D(view3d, res, U, { showP: App.showP });
       view3d.render();
     }
@@ -180,6 +181,7 @@
     App.view = b.dataset.v;
     $('viewSeg').querySelectorAll('button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     renderDiagram();
+    if (App.view === '3d') view3d.shake(500, 0); // the liquid settles as the 3D view opens
   }));
   $('resetIso').addEventListener('click', () => view3d.reset());
   $('svg2d').addEventListener('click', (e) => {

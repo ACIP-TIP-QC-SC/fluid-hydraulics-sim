@@ -187,10 +187,8 @@
       // forces: W down at G, BF up at B (drawn out of the body so they read clearly)
       const Fm3 = Math.max(g.W || 0, g.BF || 0) || 1, aL = 0.35 * Math.max(H, bw);
       const arr3 = (a, b, c, lab) => {
-        V.line([a, b], c, 3);
-        const dy = b[1] - a[1], hh = Math.min(Math.abs(dy) * 0.3, 0.08 * Math.max(H, bw)), sg = Math.sign(dy);
-        V.face([b, [b[0] - hh * 0.4, b[1] - sg * hh, b[2]], [b[0] + hh * 0.4, b[1] - sg * hh, b[2]]], c, 1, null);
-        V.face([b, [b[0], b[1] - sg * hh, b[2] - hh * 0.4], [b[0], b[1] - sg * hh, b[2] + hh * 0.4]], c, 1, null);
+        V.arrow(a, b, c, 3);
+        const sg = Math.sign(b[1] - a[1]);
         V.label([a[0] + (sg > 0 ? 0.25 : -0.25) * bw, a[1], a[2]], lab, c);
       };
       const zF = (['box', 'hcyl', 'triside'].includes(s.shape) ? d.L / 2 : bw / 2) + 0.05 * Math.max(bw, H);

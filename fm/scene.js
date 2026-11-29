@@ -168,16 +168,7 @@
         case 'arrow': {
           if (it.o.no3) break;
           const c = it.o.color || '#c0392b', z = it.o.z3 || 0;
-          V.line([[it.a[0], it.a[1], z], [it.b[0], it.b[1], z]], c, it.o.w3 || 3);
-          const dx = it.b[0] - it.a[0], dy = it.b[1] - it.a[1], L = Math.hypot(dx, dy);
-          if (L > 0) {
-            const h = Math.min(L * 0.3, it.o.h3 || L * 0.22), ux = dx / L, uy = dy / L;
-            [[-uy, ux], [0, 0, 1]].forEach((n) => {
-              const p1 = [it.b[0] - ux * h + (n[0] || 0) * h * 0.4, it.b[1] - uy * h + (n[1] || 0) * h * 0.4, z + (n[2] || 0) * h * 0.4];
-              const p2 = [it.b[0] - ux * h - (n[0] || 0) * h * 0.4, it.b[1] - uy * h - (n[1] || 0) * h * 0.4, z - (n[2] || 0) * h * 0.4];
-              V.face([[it.b[0], it.b[1], z], p1, p2], c, 1, null);
-            });
-          }
+          V.line([[it.a[0], it.a[1], z], [it.b[0], it.b[1], z]], c, it.o.w3 || 3, it.o.dash ? [6, 4] : null, { head: it.o.both ? 'both' : 'end', hs: it.o.hs3 });
           if (it.o.label) V.label([it.a[0], it.a[1], z], it.o.label, c);
           break;
         }
